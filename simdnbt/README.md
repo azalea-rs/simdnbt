@@ -89,7 +89,6 @@ Here's a benchmark comparing Simdnbt against a few of the other fastest NBT crat
 | Library                                                                        | Throughput   |
 | ------------------------------------------------------------------------------ | ------------ |
 | [simdnbt::borrow](https://docs.rs/simdnbt/latest/simdnbt/borrow/index.html)    | 4.3000 GiB/s |
-| [ussr_nbt::borrow](https://docs.rs/ussr-nbt/latest/ussr_nbt/borrow/index.html) | 1.2167 GiB/s |
 | [simdnbt::owned](https://docs.rs/simdnbt/latest/simdnbt/owned/index.html)      | 828.09 MiB/s |
 | [shen_nbt5](https://docs.rs/shen-nbt5/latest/shen_nbt5/)                       | 540.46 MiB/s |
 | [graphite_binary](https://docs.rs/graphite_binary/latest/graphite_binary/)     | 333.47 MiB/s |
