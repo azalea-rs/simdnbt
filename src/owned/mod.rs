@@ -659,9 +659,7 @@ impl From<NbtTag> for NbtCompound {
     /// wrapped in a compound with an empty string key
     fn from(tag: NbtTag) -> Self {
         match tag {
-            NbtTag::Compound(compound) if !(compound.len() == 1 && compound.contains("")) => {
-                compound
-            }
+            NbtTag::Compound(compound) if compound.len() != 1 || !compound.contains("") => compound,
             tag => NbtCompound {
                 values: vec![(Mutf8String::from(""), tag)],
             },
@@ -686,6 +684,16 @@ impl<const N: usize, T: Into<NbtTag>> From<[T; N]> for NbtTag {
 impl From<&str> for NbtTag {
     fn from(s: &str) -> Self {
         Self::String(Mutf8String::from(s))
+    }
+}
+impl From<i8> for NbtTag {
+    fn from(i: i8) -> Self {
+        Self::Byte(i)
+    }
+}
+impl From<i16> for NbtTag {
+    fn from(i: i16) -> Self {
+        Self::Short(i)
     }
 }
 impl From<i32> for NbtTag {
@@ -723,7 +731,6 @@ mod tests {
     use flate2::read::GzDecoder;
 
     use super::*;
-    use crate::ToNbtTag;
 
     #[test]
     fn hello_world() {
@@ -900,18 +907,17 @@ mod tests {
     #[test]
     fn test_convert_tag_to_compound() {
         assert_eq!(
-            NbtCompound::from(1i32.to_nbt_tag()),
-            NbtCompound::from_values(vec![(Mutf8String::from(""), 1i32.to_nbt_tag())])
+            NbtCompound::from(NbtTag::from(1i32)),
+            NbtCompound::from_values(vec![(Mutf8String::from(""), 1i32.into())])
         );
 
-        let compound =
-            NbtCompound::from_values(vec![(Mutf8String::from("key"), 1i32.to_nbt_tag())]);
-        assert_eq!(NbtCompound::from(compound.clone().to_nbt_tag()), compound);
+        let compound = NbtCompound::from_values(vec![(Mutf8String::from("key"), 1i32.into())]);
+        assert_eq!(NbtCompound::from(NbtTag::from(compound.clone())), compound);
 
-        let compound = NbtCompound::from_values(vec![(Mutf8String::from(""), 1i32.to_nbt_tag())]);
+        let compound = NbtCompound::from_values(vec![(Mutf8String::from(""), 1i32.into())]);
         assert_eq!(
-            NbtCompound::from(compound.clone().to_nbt_tag()),
-            NbtCompound::from_values(vec![(Mutf8String::from(""), compound.to_nbt_tag())])
+            NbtCompound::from(NbtTag::from(compound.clone())),
+            NbtCompound::from_values(vec![(Mutf8String::from(""), compound.into())])
         )
     }
 }

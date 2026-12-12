@@ -1,7 +1,7 @@
 use std::{collections::HashMap, hint::black_box, io::Cursor};
 
 use azalea_codec::Codec;
-use simdnbt::{ToNbtTag, owned::NbtTag};
+use simdnbt::owned::NbtTag;
 
 #[derive(Codec, Debug, Clone, PartialEq)]
 pub struct Item {
@@ -79,9 +79,7 @@ fn main() {
     let input = black_box(include_bytes!("../tests/hypixel.nbt"));
 
     let nbt = simdnbt::owned::read(&mut Cursor::new(input));
-    let nbt = black_box(nbt.unwrap().unwrap()).as_compound().to_nbt_tag();
-
-    println!("nbt: {nbt:?}");
+    let nbt = NbtTag::from(nbt.unwrap().unwrap().as_compound());
 
     let data = Base::codec_read(&nbt).unwrap();
 

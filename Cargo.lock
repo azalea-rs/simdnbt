@@ -75,6 +75,7 @@ dependencies = [
 [[package]]
 name = "azalea-codec"
 version = "0.16.0+mc26.3"
+source = "git+https://github.com/azalea-rs/azalea#db370939f032568f48ed98d29dd58cbbdc631a2c"
 dependencies = [
  "azalea-codec-macros",
  "indexmap",
@@ -88,6 +89,7 @@ dependencies = [
 [[package]]
 name = "azalea-codec-macros"
 version = "0.16.0+mc26.3"
+source = "git+https://github.com/azalea-rs/azalea#db370939f032568f48ed98d29dd58cbbdc631a2c"
 dependencies = [
  "proc-macro2",
  "quote",

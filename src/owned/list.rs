@@ -115,7 +115,8 @@ impl NbtList {
     }
 
     pub(crate) fn write_fastvec(&self, data: &mut FastVec<u8>) {
-        // fast path for compound since it's very common to have lists of compounds
+        // fast path for compound since it's very common to have lists of
+        // compounds
         if let NbtList::Compound(compounds) = self {
             data.reserve(5);
             // SAFETY: we just reserved 5 bytes
@@ -191,9 +192,9 @@ impl NbtList {
     /// Get the numerical ID of the tag type.
     #[inline]
     pub fn id(&self) -> u8 {
-        // SAFETY: Because `Self` is marked `repr(u8)`, its layout is a `repr(C)`
-        // `union` between `repr(C)` structs, each of which has the `u8`
-        // discriminant as its first field, so we can read the discriminant
+        // SAFETY: Because `Self` is marked `repr(u8)`, its layout is a
+        // `repr(C)` `union` between `repr(C)` structs, each of which has the
+        // `u8` discriminant as its first field, so we can read the discriminant
         // without offsetting the pointer.
         unsafe { *<*const _>::from(self).cast::<u8>() }
     }
@@ -515,11 +516,10 @@ impl<const N: usize, T: Into<NbtTag>> From<[T; N]> for NbtList {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ToNbtTag;
 
     #[test]
     fn test_nbt_list_from_homogeneous_tags() {
-        let tags: Vec<NbtTag> = (0..5).map(|x| x.to_nbt_tag()).collect();
+        let tags: Vec<NbtTag> = (0..5).map(|x| x.into()).collect();
 
         let list: NbtList = tags.into();
 
@@ -528,13 +528,13 @@ mod tests {
 
     #[test]
     fn test_nbt_list_from_heterogeneous_tags() {
-        let tags = vec![1i8.to_nbt_tag(), 1i16.to_nbt_tag()];
+        let tags: Vec<NbtTag> = vec![1i8.into(), 1i16.into()];
 
         let list: NbtList = tags.into();
 
         assert_eq!(
             list,
-            NbtList::Compound(vec![1i8.to_nbt_tag().into(), 1i16.to_nbt_tag().into()])
+            NbtList::Compound(vec![NbtTag::from(1i8).into(), NbtTag::from(1i16).into()])
         );
     }
 }

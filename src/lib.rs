@@ -13,11 +13,9 @@ pub mod owned;
 pub mod raw_list;
 mod reader;
 pub mod swap_endianness;
-mod traits;
 
 pub use error::{DeserializeError, Error};
 pub use mutf8::{Mutf8Str, Mutf8String};
-pub use traits::{Deserialize, FromNbtTag, Serialize, ToNbtTag};
 
 #[cfg(test)]
 mod tests {

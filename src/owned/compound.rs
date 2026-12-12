@@ -2,7 +2,7 @@ use std::mem::{self, MaybeUninit};
 
 use super::{NbtTag, list::NbtList};
 use crate::{
-    Mutf8Str, ToNbtTag,
+    Mutf8Str,
     common::{END_ID, MAX_DEPTH, read_string, write_string_unchecked},
     error::NonRootError,
     fastvec::{FastVec, FastVecFromVec},
@@ -49,8 +49,8 @@ impl NbtCompound {
         loop {
             let Ok(tag_type) = data.read_u8() else {
                 error = Some(NonRootError::unexpected_eof());
-                // don't return immediately, because we still need to drop the things in
-                // tags_buffer
+                // don't return immediately, because we still need to drop the
+                // things in tags_buffer
                 break;
             };
             if tag_type == END_ID {
@@ -108,8 +108,8 @@ impl NbtCompound {
         for (name, tag) in &self.values {
             // reserve 4 bytes extra so we can avoid reallocating for small tags
             data.reserve(1 + 2 + name.len() + 4);
-            // SAFETY: We just reserved enough space for the tag ID, the name length, the
-            // name, and 4 bytes of tag data.
+            // SAFETY: We just reserved enough space for the tag ID, the name
+            // length, the name, and 4 bytes of tag data.
             unsafe {
                 data.push_unchecked(tag.id());
                 write_string_unchecked(data, name);
@@ -269,20 +269,13 @@ impl NbtCompound {
     pub fn clear(&mut self) {
         self.values.clear();
     }
-    pub fn insert(&mut self, name: impl Into<Mutf8String>, tag: impl ToNbtTag) {
+    pub fn insert(&mut self, name: impl Into<Mutf8String>, tag: impl Into<NbtTag>) {
         let name = name.into();
-        let tag = tag.to_nbt_tag();
-        self.values.push((name, tag));
+        self.values.push((name, tag.into()));
     }
-    pub fn extend(
-        &mut self,
-        other: impl IntoIterator<Item = (impl Into<Mutf8String>, impl ToNbtTag)>,
-    ) {
-        self.values.extend(
-            other
-                .into_iter()
-                .map(|(name, tag)| (name.into(), tag.to_nbt_tag())),
-        );
+    pub fn extend(&mut self, other: impl IntoIterator<Item = (impl Into<Mutf8String>, NbtTag)>) {
+        self.values
+            .extend(other.into_iter().map(|(name, tag)| (name.into(), tag)));
     }
     pub fn remove(&mut self, name: &str) -> Option<NbtTag> {
         let name = Mutf8Str::from_str(name);

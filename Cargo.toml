@@ -33,8 +33,6 @@ azalea-codec = { git = "https://github.com/azalea-rs/azalea", features = [
 simdnbt = { path = "." }
 [patch.crates-io]
 simdnbt = { path = "." }
-[patch.'https://github.com/azalea-rs/azalea']
-azalea-codec = { path = "../azalea/azalea-codec" }
 
 [lints]
 
