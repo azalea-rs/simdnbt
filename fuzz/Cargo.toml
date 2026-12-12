@@ -11,12 +11,24 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 simdnbt = { path = ".." }
 
+[profile.fuzz]
+inherits = "release"
+debug-assertions = true
+
 [[bin]]
 name = "borrow_read"
 path = "fuzz_targets/borrow_read.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "owned_read"
+path = "fuzz_targets/owned_read.rs"
+test = false
+doc = false
+bench = false
+
 
 [[bin]]
 name = "owned_write"

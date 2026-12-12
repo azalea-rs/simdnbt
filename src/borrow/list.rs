@@ -117,7 +117,8 @@ impl<'a, 'tape> NbtList<'a, 'tape> {
             }
             COMPOUND_ID => {
                 let length = data.read_u32()?;
-                // length estimate + tape index offset to the end of the compound
+                // length estimate + tape index offset to the end of the
+                // compound
                 let index_of_list_element = tapes.main.len();
 
                 stack.push(ParsingStackElement::list_of_compounds(
@@ -383,7 +384,8 @@ impl<'a, 'tape> NbtList<'a, 'tape> {
                 current_tape_offset: 0,
                 max_tape_offset: max_tape_offset as usize,
                 approx_length,
-                // the first element is the listlist element so we don't include it
+                // the first element is the listlist element so we don't include
+                // it
                 tape: unsafe { self.element.add(1) },
                 extra_tapes: self.extra_tapes,
                 _phantom: PhantomData,
@@ -401,7 +403,7 @@ impl<'a, 'tape> NbtList<'a, 'tape> {
         let max_tape_offset = max_tape_offset as usize;
 
         let tape_slice =
-            unsafe { std::slice::from_raw_parts(self.element.add(1), max_tape_offset) };
+            unsafe { std::slice::from_raw_parts(self.element.add(1), max_tape_offset - 1) };
 
         Some(NbtCompoundList {
             iter: NbtCompoundListIter {
@@ -674,7 +676,8 @@ impl Default for NbtListListIter<'_, '_> {
             max_tape_offset: 0,
             approx_length: 0,
             tape: std::ptr::null(),
-            // this won't ever get dereferenced because .next() will return immediately
+            // this won't ever get dereferenced because .next() will return
+            // immediately
             extra_tapes: std::ptr::null(),
             _phantom: PhantomData,
         }
@@ -801,7 +804,8 @@ impl Default for NbtCompoundListIter<'_, '_> {
             max_tape_offset: 0,
             approx_length: 0,
             tape: &[],
-            // this won't ever get dereferenced because .next() will return immediately
+            // this won't ever get dereferenced because .next() will return
+            // immediately
             extra_tapes: std::ptr::null(),
         }
     }

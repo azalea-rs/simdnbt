@@ -57,8 +57,8 @@ impl<'a: 'tape, 'tape> NbtCompound<'a, 'tape> {
         for (name, tag) in self.iter() {
             // reserve 4 bytes extra so we can avoid reallocating for small tags
             data.reserve(1 + 2 + name.len() + 4);
-            // SAFETY: We just reserved enough space for the tag ID, the name length, the
-            // name, and 4 bytes of tag data.
+            // SAFETY: We just reserved enough space for the tag ID, the name
+            // length, the name, and 4 bytes of tag data.
             unsafe {
                 data.push_unchecked(tag.id());
                 write_string_unchecked(data, name);
@@ -141,7 +141,7 @@ impl<'a: 'tape, 'tape> NbtCompound<'a, 'tape> {
 
         let max_tape_offset = el.approx_len_and_offset().1 as usize;
         let tape_slice =
-            unsafe { std::slice::from_raw_parts(self.element.add(1), max_tape_offset) };
+            unsafe { std::slice::from_raw_parts(self.element.add(1), max_tape_offset - 1) };
 
         NbtCompoundIter {
             current_tape_offset: 0,
@@ -397,7 +397,8 @@ pub(crate) fn read_tag<'a>(
         STRING_ID => {
             let string_ptr = data.cur;
 
-            // assert that the top 8 bits of the pointer are 0 (because we rely on this)
+            // assert that the top 8 bits of the pointer are 0 (because we rely
+            // on this)
             debug_assert_eq!(string_ptr as u64 >> 56, 0);
 
             read_string(data)?;

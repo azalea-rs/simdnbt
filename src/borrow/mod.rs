@@ -413,7 +413,8 @@ impl<'a: 'tape, 'tape> NbtTag<'a, 'tape> {
     pub fn double(&self) -> Option<f64> {
         let el = self.element();
         ensure_kind(el, TapeTagKind::Double)?;
-        // see the comment above for longs, doubles are also 64 bits so the same applies
+        // see the comment above for longs, doubles are also 64 bits so the same
+        // applies
         let double_ptr = el.ptr::<UnalignedU64>();
         Some(f64::from_bits(u64::from(unsafe { *double_ptr }).to_be()))
     }
@@ -820,5 +821,21 @@ mod tests {
             let nbt = owned::read(&mut Cursor::new(&out)).unwrap().unwrap();
             assert_eq!(nbt, original);
         }
+    }
+
+    #[test]
+    fn iter_filled_compound() {
+        // https://github.com/azalea-rs/simdnbt/issues/27
+
+        let mut data = vec![10, 0, 0];
+        for _ in 0..510 {
+            data.extend_from_slice(&[1, 0, 0, 65]);
+        }
+        data.extend_from_slice(&[9, 0, 0, 10, 0, 0, 0, 1, 0]);
+        data.push(0);
+
+        let nbt = super::read(&mut Cursor::new(&data[..])).unwrap().unwrap();
+        let n = nbt.as_compound().iter().count(); // slice of 1024 elements starting at tape[1]
+        assert_eq!(n, 511);
     }
 }
