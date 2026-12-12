@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-simdnbt = { path = "../simdnbt" }
+simdnbt = { path = ".." }
 
 [[bin]]
 name = "borrow_read"

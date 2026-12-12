@@ -3,8 +3,6 @@
 
 mod compound;
 mod list;
-#[cfg(feature = "serde")]
-mod serde_impl;
 
 use std::{
     io::Cursor,
@@ -66,8 +64,8 @@ pub fn read_optional_tag(data: &mut Cursor<&[u8]>) -> Result<Option<NbtTag>, Non
 /// A complete NBT container. This contains a name and a compound tag.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BaseNbt {
-    name: Mutf8String,
-    tag: NbtCompound,
+    pub name: Mutf8String,
+    pub tag: NbtCompound,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -274,9 +272,9 @@ impl NbtTag {
     /// Get the numerical ID of the tag type.
     #[inline]
     pub fn id(&self) -> u8 {
-        // SAFETY: Because `Self` is marked `repr(u8)`, its layout is a `repr(C)`
-        // `union` between `repr(C)` structs, each of which has the `u8`
-        // discriminant as its first field, so we can read the discriminant
+        // SAFETY: Because `Self` is marked `repr(u8)`, its layout is a
+        // `repr(C)` `union` between `repr(C)` structs, each of which has the
+        // `u8` discriminant as its first field, so we can read the discriminant
         // without offsetting the pointer.
         unsafe { *<*const _>::from(self).cast::<u8>() }
     }
@@ -401,7 +399,8 @@ impl NbtTag {
 
     fn write_fastvec(&self, data: &mut FastVec<u8>) {
         data.reserve(1 + 4);
-        // SAFETY: We just reserved enough space for the tag ID and 4 bytes of tag data.
+        // SAFETY: We just reserved enough space for the tag ID and 4 bytes of
+        // tag data.
         unsafe {
             data.push_unchecked(self.id());
             self.write_without_tag_type_unchecked(data);

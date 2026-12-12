@@ -1,9 +1,9 @@
 use std::{collections::HashMap, io::Cursor};
 
-use simdnbt::{Deserialize, Serialize};
+use azalea_codec::Codec;
+use simdnbt::owned::NbtTag;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[simdnbt(deny_unknown_fields)]
+#[derive(Debug, Clone, Codec, PartialEq)]
 pub struct TrimMaterialElement {
     pub asset_name: String,
     pub item_model_index: f32,
@@ -22,14 +22,12 @@ fn main() {
         description: Some("description".to_string()),
     };
 
-    let nbt = original.clone().to_nbt();
+    let nbt = original.clone().codec_write::<NbtTag>().unwrap();
     let mut buf = Vec::new();
     nbt.write(&mut buf);
 
-    let nbt = simdnbt::borrow::read(&mut Cursor::new(&buf[..]))
-        .unwrap()
-        .unwrap();
-    let rewritten = TrimMaterialElement::from_nbt(&nbt).unwrap();
+    let nbt = simdnbt::owned::read_tag(&mut Cursor::new(&buf[..])).unwrap();
+    let rewritten = TrimMaterialElement::codec_read(&nbt).unwrap();
 
     assert_eq!(original, rewritten);
 }
